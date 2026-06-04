@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Standard Calculator</title>
+  <style>
+    :root {
+      --bg: #12151d;
+      --panel: #19202c;
+      --panel-soft: #1f293c;
+      --panel-bright: #25304a;
+      --text: #eef2ff;
+      --text-muted: #a3b0d4;
+      --accent: #6e8bff;
+      --accent-strong: #4f6bff;
+      --danger: #ff5e7b;
+      --shadow-dark: 14px 14px 30px rgba(0, 0, 0, 0.6);
+      --shadow-light: -8px -8px 24px rgba(255, 255, 255, 0.04);
+      font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      min-height: 100%;
+      background: radial-gradient(circle at top, rgba(110, 139, 255, 0.16), transparent 25%),
+        var(--bg);
+      color: var(--text);
+    }
+
+    body {
+      display: grid;
+      place-items: center;
+      padding: 1.5rem;
+    }
+
+    .calculator {
+      width: min(440px, 100%);
+      border-radius: 32px;
+      padding: 1.4rem;
+      background: linear-gradient(180deg, #1b2434, #151b27);
+      box-shadow: inset 10px 10px 30px rgba(0, 0, 0, 0.45), inset -8px -8px 20px rgba(255, 255, 255, 0.04);
+    }
+
+    .calculator__screen {
+      border-radius: 28px;
+      padding: 1.2rem 1.3rem;
+      background: linear-gradient(145deg, #1d2738, #151b26);
+      box-shadow: inset 5px 5px 16px rgba(0, 0, 0, 0.35), inset -5px -5px 14px rgba(255, 255, 255, 0.04);
+      margin-bottom: 1.1rem;
+      min-height: 116px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .calculator__label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.75rem;
+      color: var(--text-muted);
+      font-size: 0.92rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .screen__history {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      min-height: 1.2rem;
+      overflow-x: auto;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+      padding-right: 0.25rem;
+    }
+
+    .screen__current {
+      font-size: clamp(2.6rem, 5vw, 4rem);
+      font-weight: 700;
+      text-align: right;
+      line-height: 1;
+      word-break: break-word;
+      overflow-wrap: anywhere;
+    }
+
+    .keys {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0.85rem;
+    }
+
+    .key {
+      border: none;
+      border-radius: 22px;
+      padding: 1.35rem 0.75rem;
+      font-size: 1.25rem;
+      font-weight: 600;
+      cursor: pointer;
+      color: var(--text);
+      background: linear-gradient(145deg, #1f2a3c, #161c27);
+      box-shadow: 8px 8px 22px rgba(0, 0, 0, 0.45), -6px -6px 18px rgba(255, 255, 255, 0.04);
+      transition: transform 0.14s ease, box-shadow 0.14s ease, background 0.14s ease;
+    }
+
+    .key:hover {
+      transform: translateY(-1px);
+      box-shadow: 10px 10px 24px rgba(0, 0, 0, 0.5), -8px -8px 20px rgba(255, 255, 255, 0.05);
+    }
+
+    .key:active {
+      transform: translateY(1px);
+      box-shadow: inset 5px 5px 15px rgba(0, 0, 0, 0.35), inset -5px -5px 14px rgba(255, 255, 255, 0.05);
+    }
+
+    .key--operator {
+      color: var(--text);
+      background: linear-gradient(145deg, #4f61bf, #2c3a85);
+    }
+
+    .key--operator:hover {
+      background: linear-gradient(145deg, #7589ea, #4152b4);
+    }
+
+    .key--action {
+      color: var(--text);
+      background: linear-gradient(145deg, #4a4f61, #1d2331);
+    }
+
+    .key--danger {
+      color: #ffd6dc;
+      background: linear-gradient(145deg, #6f2e42, #3a2230);
+    }
+
+    .key--wide {
+      grid-column: span 2;
+    }
+
+    .footer {
+      margin-top: 1rem;
+      color: var(--text-muted);
+      font-size: 0.88rem;
+      text-align: center;
+    }
+
+    @media (max-width: 420px) {
+      .calculator {
+        padding: 1rem;
+      }
+
+      .calculator__screen {
+        min-height: 108px;
+        padding: 1rem;
+      }
+
+      .key {
+        padding: 1.1rem 0.65rem;
+        font-size: 1.1rem;
+      }
+
+      .screen__current {
+        font-size: clamp(2rem, 10vw, 3rem);
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="calculator" aria-label="Standard calculator">
+    <section class="calculator__screen">
+      <div class="calculator__label">
+        <span>Standard</span>
+        <span>Dark Mode</span>
+      </div>
+      <div class="screen__history" id="history">0</div>
+      <div class="screen__current" id="display">0</div>
+    </section>
+
+    <section class="keys">
+      <button class="key key--danger"  onclick="cle()">AC</button>
+      <button class="key key--danger" data-action="delete" onclick="del()">DEL</button>
+      <button class="key key--action" data-action="percent" onclick="cal('digit', '%')">%</button>
+      <button class="key key--operator" data-action="operator" data-value="÷" onclick="cal('operator', '/')">÷</button>
+
+      <button class="key"  onclick="cal('digit', '7')">7</button>
+      <button class="key"  onclick="cal('digit', '8')">8</button>
+      <button class="key"  onclick="cal('digit', '9')">9</button>
+      <button class="key key--operator" data-action="operator" data-value="×" onclick="cal('operator', '*')">×</button>
+
+      <button class="key" data-action="digit"  onclick="cal('digit', '4')">4</button>
+      <button class="key"   onclick="cal('digit', '5')">5</button>
+      <button class="key"   onclick="cal('digit', '6')">6</button>
+      <button class="key key--operator" data-action="operator" data-value="-" onclick="cal('operator', '-')">-</button>
+
+      <button class="key" data-action="digit" data-value="1" onclick="cal('digit', '1')">1</button>
+      <button class="key" data-action="digit" data-value="2" onclick="cal('digit', '2')">2</button>
+      <button class="key" data-action="digit" data-value="3" onclick="cal('digit', '3')">3</button>
+      <button class="key key--operator" data-action="operator" data-value="+" onclick="cal('operator', '+')">+</button>
+
+      <button class="key key--wide" data-action="toggle-sign" onclick="cal('toggle-sign')">+/-</button>
+      <button class="key" data-action="digit" data-value="0" onclick="cal('digit', '0')">0</button>
+      <button class="key" data-action="decimal" onclick="cal('digit','.')">.</button>
+      <button class="key key--operator" data-action="equals" onclick="equ('equals')">=</button>
+    </section>
+
+    <div class="footer">Keyboard ready; implement JavaScript logic in script.js.</div>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
